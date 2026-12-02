@@ -350,6 +350,125 @@ int countPartitions(int n, int diff, vector<int>& arr) {
 
 
 
+//change coins 2-->
+//striver recursion-->
+int f(int ind, int T, vector<int>& coins,vector<vector<int>>& memo){
+    if(ind == 0){
+        return (T % coins[0] == 0); // --> this saves a little bit of time complexity.
+    }
+
+    if(memo[ind][T] != -1){
+        return memo[ind][T];
+    }
+
+    int nottake = f(ind - 1, T,coins,memo);
+
+    int take = 0;
+    if(coins[ind] <= T) take = f(ind,T - coins[ind],coins,memo);
+    return memo[ind][T] = take + nottake;
+}
+int change2_str_recursion(int amount, vector<int>& coins) {
+    int n = coins.size();
+    vector<vector<int>> memo (n,vector<int>(amount+1,-1));
+    return f(n-1,amount,coins,memo);
+}
+//my recursion --> striver is slight better due to T % coins[0] == 0. really good idea from him. there is allways a way to optimize the solution.
+//recursive + memoization solution -->
+int nend;
+int recursivechange(int ind,int sum,int amount,vector<int>& coins,vector<vector<int>>& memo){
+    if(ind == nend){
+        if(sum == amount){
+            return 1;
+        }
+        return 0;
+    }
+
+    if(sum > amount){
+        return 0;
+    }
+
+    if(memo[ind][sum] != -1){
+        return memo[ind][sum];
+    }
+
+    //take + repeat to same index-->
+    int take = recursivechange(ind,sum+coins[ind],amount,coins,memo);
+
+    //skip-->
+    int skip = recursivechange(ind+1,sum,amount,coins,memo);
+
+    return memo[ind][sum] = take + skip;
+} 
+int change2_my_recursion(int amount, vector<int>& coins) {
+    // sorting for my own confort->
+    sort(coins.begin(),coins.end());
+    nend = coins.size();
+
+    vector<vector<int>> memo (nend,vector<int>(amount+1,-1));
+
+    return recursivechange(0,0,amount,coins,memo);
+}
+//dp and tabulation -->
+
+
+
+
+
+
+//Rod cutting problem-->
+//lets try this using recursion and memoization.
+// at each step we need to check the current lenght and the number of ways it can be broken down into .
+//i am thinking like a for loop recursion.
+// recursion + memoization -->
+int recursion_rodcut(int n,vector<int>& price,vector<int>& memo){
+    //base case ->
+    if(n == 0){
+        return 0;
+    }
+
+    if(memo[n] != -1){
+        return memo[n];
+    }
+
+    //we will take the for loop from the 1 --> n.
+    //and we will apply recursion on them so that they can find the best solution.
+    //as we know if keep it as it is without any cuts it will be price[n-1];
+    //so we will let that be our intilazation.
+    int result = price[n - 1];
+    for(int i  = 1; i < n; i++) {
+        int cur = recursion_rodcut(i,price,memo) + recursion_rodcut(n-i,price,memo);
+        result = max(result,cur);
+    }
+
+    return memo[n] = result;
+}
+int rodCutting(vector<int> price, int n) {
+
+    vector<int> memo(n+1,-1);
+    return recursion_rodcut(n,price,memo);
+}
+//DP + tabulation solution + most optimal  ==> no more space optimaiztion can be done
+int rodCutting_dp(vector<int> price, int n) {
+
+    //creating dp 
+    vector<int> dp(n+1,-1);
+
+    //initialize dp
+    dp[0] = 0;
+
+    for(int i = 0; i <= n; i++){
+        int result = price[i - 1];
+        for(int j  = 1; j < i; j++) {
+            int cur = dp[j] + dp[i-j];
+            result = max(result,cur);
+        }
+        dp[i] = result;
+    }
+
+    //return statement
+    return dp[n];
+}   
+
 
 
 
