@@ -7,7 +7,7 @@ using namespace std;
 //leetcode 802
 //using bfs we will use topo sort..
 //we need to start with the node with no outgoing node which is reverse conditon of the normal topo sort or kahn's algo.
-//So we will reverse all the directed edge and then implemnt topo sort.
+//So we will reverse all the directed edge and then implement topo sort.
 vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
     int n=graph.size();
 

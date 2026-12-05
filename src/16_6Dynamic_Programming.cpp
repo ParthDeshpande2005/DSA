@@ -435,7 +435,7 @@ int recursion_rodcut(int n,vector<int>& price,vector<int>& memo){
     //as we know if keep it as it is without any cuts it will be price[n-1];
     //so we will let that be our intilazation.
     int result = price[n - 1];
-    for(int i  = 1; i < n; i++) {
+    for(int i  = 1; i < n; i++) { //can be more optimized.. if i take till n/2+1.
         int cur = recursion_rodcut(i,price,memo) + recursion_rodcut(n-i,price,memo);
         result = max(result,cur);
     }
