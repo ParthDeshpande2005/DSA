@@ -44,6 +44,8 @@ int lengthOfLIS_recursion(vector<int>& nums) {
 
 
 
+
+
 // IMP --> very clever way to store the answer in the array.
 // we use a hash which we can travel back usign lastIndex and maxi to find the vector result.
 // really very intreasting and genius way.
@@ -84,6 +86,57 @@ vector<int> largestDivisibleSubset(vector<int>& nums) {
 
 
 
+
+
+
+
+
+
+
+//longest bitonic subsequence
+//this is very simillar to longes increasing subsequence
+//we will find the longest increaseing subsequence form the front and the back
+//then we store them in 2 different dp and go on adding for each index
+//at last we can return the max of sum
+//by reversing we check for increasing and the decreasing at the same time.
+vector<int> longestincreasing(vector<int> arr){
+    int n = arr.size();
+
+    //making dp
+    vector<int> dp(n,1);
+
+
+    for(int i = 0; i < n; i++) {
+        for(int j = 0; j < i; j++) {
+            if(arr[i] > arr[j] && dp[i] < dp[j] + 1){
+                dp[i] = dp[j] + 1;
+            }
+        }
+    }
+
+    return dp;
+
+}
+int LongestBitonicSequence(vector<int> arr) {
+    int n = arr.size();
+
+    vector<int> dp1 = longestincreasing(arr);
+
+    reverse(arr.begin(),arr.end());
+
+    vector<int> dp2 = longestincreasing(arr);
+    //here i am reversing the dp instead of this we can calculte the longest increasing subsequence for right to left.
+    //i dont want to write another for loop hence i am doing it this way.
+    reverse(dp2.begin(),dp2.end());
+
+    int result = 0;
+
+    for(int i = 0; i < n; i++) {
+        result = max(result, dp1[i] + dp2[i] - 1);
+    }
+
+    return result;
+}
 
 
 
