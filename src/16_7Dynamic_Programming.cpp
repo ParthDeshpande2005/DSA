@@ -5,6 +5,8 @@ using namespace std;
 //leetcode --> 300.Longest Increasing Subsequence.
 //recrusion + memoization solution
 //we will store the index in prev.
+//striver improves one thing that he does not use -1.
+//he start from 0 insted of -1 so basicaly we use 1 based indixing.
 int n;
 int recursion_lengthofLIS(int idx,int prev,vector<int>& nums,vector<vector<int>>& memo){
     if(idx == n){
@@ -35,14 +37,90 @@ int lengthOfLIS_recursion(vector<int>& nums) {
 
     return recursion_lengthofLIS(0,-1,nums,memo);
 }
+//dp + space optimized solution -->
+int lengthOfLIS_spaceoptimized(vector<int>& nums) {
+    int n = nums.size();
+
+    vector<int> dp(n,1);
+    int result = 1;
+
+    for(int i = 0; i < n; i++) {
+        for(int j = 0; j < i; j++){
+            if(nums[i] > nums[j] && dp[j]+1 > dp[i]){
+                dp[i] = dp[j] + 1;
+            }
+        }
+        result = max(result,dp[i]);
+    }
+    return result;
+}
+//crazy intution and crazy algorithm
+//crazy 
+//see striver video to get the full idea
+//most optimal 
+//using binary search
+//we will travel throughout the nums and all ways insert the new number in the vector that we are maintaining
+//we use lowerboud to insert it.
+//in the end we will return the length of this vector.
+int lengthOfLIS_BS(vector<int>& nums) {
+    int n = nums.size();
+
+    vector<int> result;
+
+    for(int i = 0; i < n; i++) {
+
+        if(result.empty() || result.back() < nums[i]){
+            result.push_back(nums[i]);
+        }
+        else{
+            auto ind = lower_bound(result.begin(),result.end(),nums[i]);
+            *ind = nums[i];
+        }
+    }
+
+    return result.size();
+}
 
 
 
+//print longest increasing subsequence
+//IMP...
+//this is a very clever way to print the longest subsequence.
+vector<int> longestIncreasingSubsequence(vector<int>& arr) {
+    int n = arr.size();
 
+    vector<int> dp(n,1);
+    vector<int> hash(n);
 
+    int maxi = 1;
+    int idx = 0;
 
+    for(int i = 0; i < n; i++){
+        hash[i]=i;
+        for(int j = 0; j < i; j++){
+            if(arr[i] > arr[j] && dp[j] + 1 > dp[i]){
+                dp[i] = dp[j] + 1;
+                hash[i] = j;
+            }
+        }
+        if(maxi < dp[i]){
+            maxi = dp[i];
+            idx = i;
+        }
+    }
 
+    int cur = idx;
+    vector<int> result;
+    while(hash[cur] != cur){
+        result.push_back(arr[cur]);
+        cur = hash[cur];
+    }
+    result.push_back(arr[cur]);
 
+    reverse(result.begin(),result.end());
+
+    return result;
+}
 
 
 
@@ -137,6 +215,43 @@ int LongestBitonicSequence(vector<int> arr) {
 
     return result;
 }
+
+
+
+//leetcode-> 673.Number of longest increasing subssequence
+//imp .. my first appoarch was to use map with the lis(longest increasing subsequence) solution but it does not work.
+// so this is important.
+int findNumberOfLIS(vector<int>& nums) {
+    int n = nums.size();
+
+    vector<int> dp(n,1), cnt(n,1);
+    int maxi = 1;
+
+    for(int i = 0; i < n; i++) {
+        for(int prev = 0; prev < i; prev++) {
+            if(nums[i] > nums[prev] && dp[i] < dp[prev] + 1) {
+                dp[i] = dp[prev] + 1;
+                cnt[i] = cnt[prev];
+            }
+            else if(nums[i] > nums[prev] && dp[i] == dp[prev] + 1) {
+                cnt[i] += cnt[prev];
+            }
+        }
+        maxi = max(maxi,dp[i]);
+    }
+
+    int result = 0;
+    for(int i = 0; i < n; i++) {
+        if(dp[i] == maxi) {
+            result += cnt[i];
+        }
+    }
+
+    return result;
+}
+
+
+
 
 
 
