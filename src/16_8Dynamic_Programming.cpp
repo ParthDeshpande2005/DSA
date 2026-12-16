@@ -189,6 +189,120 @@ int numDistinct_optimal(string s, string t) {
 }
 
 
+//imp
+//leetcode -> 44.Wildcard Matching
+//recursive solution --> imp as the base case is very different. i was getting stuck at the base case.
+//also i remember i tried to solve this que when i did not start dsa and i skiped the que as it was writen dp in topic.
+int n,m;
+bool recursion(int i, int j, string& s1, string& s2,vector<vector<int>>& memo) {
+    if(i == n && j == m){
+        return true;
+    }
+
+    if(i == n) {
+        return false;
+    }
+
+    if(memo[i][j] != -1){
+        return memo[i][j];
+    }
+
+    if(j == m){
+        if(s1[i] == '*') {
+            return memo[i][j] = recursion(i+1, j, s1, s2, memo);
+        }
+        return false;
+    }
+
+    if(s1[i] == s2[j] || s1[i] == '?') {
+        return memo[i][j] = recursion(i + 1, j + 1, s1, s2, memo);
+    }
+    else if(s1[i] == '*') {
+        bool donttake = recursion(i+1,j,s1,s2,memo);
+        bool takerepeat = recursion(i,j+1,s1,s2,memo);
+
+        return memo[i][j] = (donttake || takerepeat);
+    }
+    
+    return memo[i][j] = false;
+
+}
+bool isMatch(string s, string p) {
+
+
+    n = p.size();
+    m = s.size();
+
+    vector<vector<int>> memo(n+1,vector<int>(m+1,-1));
+
+    return recursion(0,0,p,s,memo);
+}
+//dp + tabulation solution --> 
+//imp --> as the dp initialization is very important.
+bool isMatch_dp(string s, string p) {
+    int n = s.size();
+    int m = p.size();
+
+    //create and initilize the dp.
+    vector<vector<int>> dp(n+1,vector<int>(m+1,0)); //marking everyone as fasle at the start.
+    dp[n][m] = 1;
+    int j = m-1;
+    while(j >= 0 && p[j] == '*'){
+        dp[n][j] = 1;
+        j--;
+    }
+
+
+    for(int i = n-1; i >= 0; i--) {
+        for(int j = m-1; j >= 0; j--) {
+            if(s[i] == p[j] || p[j] == '?') {
+                dp[i][j] = dp[i+1][j+1];
+            }
+            else if(p[j] == '*') {
+                dp[i][j] = dp[i+1][j] || dp[i][j+1];
+            }
+        }
+    }
+
+    return dp[0][0];
+}
+//space optimized
+bool isMatch_optimal(string s, string p) {
+    int n = s.size();
+    int m = p.size();
+
+    //create and initilize the dp.
+    vector<int> next(m+1,0); 
+    next[m] = 1;
+    int j = m-1;
+    while(j >= 0 && p[j] == '*'){
+        next[j] = 1;
+        j--;
+    }
+
+
+    for(int i = n-1; i >= 0; i--) {
+        vector<int> cur(m+1,0);
+        for(int j = m-1; j >= 0; j--) {
+            if(s[i] == p[j] || p[j] == '?') {
+                cur[j] = next[j+1];
+            }
+            else if(p[j] == '*') {
+                cur[j] = next[j] || cur[j+1];
+            }
+        }
+        next = cur;
+    }
+
+    return next[0];
+}
+
+
+
+
+
+
+
 
 int main() {
 
