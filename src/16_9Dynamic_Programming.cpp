@@ -135,6 +135,72 @@ int maxSumAfterPartitioning_dp(vector<int>& arr, int k) {
 
 
 
+//leetcode 1547. Minimum Cost to Cut a Stick --> 
+//recursive + memoization solution --> 
+int mincost_recursive(int first, int last, vector<int>& cuts,vector<vector<int>> & memo) {
+    if(last - first == 1) {
+        return 0;
+    }
+
+    if(memo[first][last] != -1) {
+        return memo[first][last];
+    }
+
+    int result = INT_MAX;
+    for(int i = first + 1; i < last; i++) {
+        int cur = mincost_recursive(first,i,cuts,memo) + mincost_recursive(i,last,cuts,memo);
+        result = min(result,cur);
+    }
+
+    return memo[first][last] = cuts[last] - cuts[first] + result;
+}
+int minCost(int n, vector<int>& cuts) {
+    cuts.insert(cuts.begin(),0);
+    cuts.push_back(n);
+
+    sort(cuts.begin(),cuts.end());
+
+    int cutslen = cuts.size();
+
+    vector<vector<int>> memo(cutslen,vector<int>(cutslen,-1));
+
+    return mincost_recursive(0, cutslen - 1, cuts, memo);
+}
+//dp + tabulation solution -->
+int minCost(int n, vector<int>& cuts) {
+    cuts.insert(cuts.begin(),0);
+    cuts.push_back(n);
+
+    sort(cuts.begin(), cuts.end());
+
+    int N = cuts.size();
+
+    //create dp and initalize -->
+    vector<vector<long long>> dp(N,vector<long long>(N,0LL));
+    //this is our initalization but there is no need as we have allready marked whole dp as 0.
+    // for(int i = 0; i < N - 1; i++){ 
+    //     dp[i][i+1] = 0;
+    // }
+
+    for(int i = N - 2; i >= 0; i--) { //start index.
+        for(int j = i + 2; j < N; j++) { //end index.
+            long long mini = INT_MAX;
+            for(int k = i + 1; k < j; k++) { //middle index that divide in two parts.
+                long long cur = dp[i][k] + dp[k][j];
+                mini = min(mini,cur);
+            }
+            dp[i][j] = cuts[j] - cuts[i] + mini;
+        }
+    }
+
+
+    return dp[0][N-1];
+}
+
+
+
+
+
 
 
 int main(){
