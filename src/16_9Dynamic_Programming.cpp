@@ -47,7 +47,7 @@ int matrixMultiplication_dp(vector<int>& arr) {
 
 
 
- //leetcode 312. Burst Balloons.
+//leetcode 312. Burst Balloons.
 //recursive + meoization solution -->
 int recursive(int i, int j, vector<int> & nums, vector<vector<int>>& memo) {
     if(i > j) {
@@ -82,6 +82,56 @@ int maxCoins(vector<int>& nums) {
 
 
 
+
+
+//leetcode 1043. Partition Array for Maximum Sum.
+//recursive + memoization solution -->
+int n3;
+int maxSumAfterPartitioning_R(int ind, vector<int>& arr, int k,vector<int>& memo) {
+    if(ind == n3) {
+        return 0;
+    }
+        
+    if(memo[ind] != -1) {
+        return memo[ind];
+    }
+
+    int maxi = arr[ind];
+    int curmax = arr[ind];
+    for(int i = ind; i < min(n3,ind+k); i++) {
+        curmax = max(arr[i],curmax);
+        int nextmax = (curmax * (i - ind + 1)) + maxSumAfterPartitioning_R(i+1,arr,k,memo);
+        maxi = max(maxi,nextmax);
+    }
+
+    return memo[ind] = maxi;
+}
+int maxSumAfterPartitioning(vector<int>& arr, int k) {
+    n3 = arr.size();
+    vector<int> memo(n3,-1);
+    return maxSumAfterPartitioning_R(0,arr,k,memo);
+}
+//dp solution --> 
+int maxSumAfterPartitioning_dp(vector<int>& arr, int k) {
+    int n = arr.size();
+
+    //create dp and initalization
+    vector<int> dp(n+1,-1);
+    dp[n] = 0;
+ 
+    for(int i = n-1; i >= 0; i--) {
+        int maxi = arr[i];
+        int curmax = arr[i];
+        for(int j = i; j < min(n,i+k); j++) {
+            curmax = max(arr[j],curmax);
+            int nextmax = (curmax * (j - i + 1)) + dp[j+1];
+            maxi = max(maxi,nextmax);
+        }
+        dp[i] = maxi;
+    }
+
+    return dp[0];
+}
 
 
 
